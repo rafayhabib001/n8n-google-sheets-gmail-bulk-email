@@ -1,0 +1,231 @@
+{
+  "name": "My workflow 7",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aa2fb183-389d-4e0a-8cd1-ea9b855dd2ea",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Qqq8zchFsF0q8ZrA0BJGndNVsmnFk18hOjSE958FqoM",
+          "mode": "list",
+          "cachedResultName": "employees data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qqq8zchFsF0q8ZrA0BJGndNVsmnFk18hOjSE958FqoM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qqq8zchFsF0q8ZrA0BJGndNVsmnFk18hOjSE958FqoM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d43d5875-37e5-468f-851f-cba7f18dab6b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7LkZnehDcaTz8YBC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "fd76b3e4-bb82-4d7a-b4cf-e2f1518ae1ec",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get row(s) in sheet').item.json.email }}",
+        "subject": "hello",
+        "emailType": "text",
+        "message": "=hi, {{ $('Get row(s) in sheet').item.json.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        96
+      ],
+      "id": "7cc05f63-71a0-4038-9d49-781918c16199",
+      "name": "Send a message",
+      "webhookId": "c22653a7-17cd-43b1-bd72-3c3fed505876",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ny74X13VS3JiQbPC",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        96
+      ],
+      "id": "8e2a0ea9-cc9f-41e2-b916-ed09deb15527",
+      "name": "Wait",
+      "webhookId": "91bc257e-11cd-4b99-a19a-12ab2a57ee48"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "email"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "171fa569-74ae-4a0d-9371-ba6c28254968",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "sendTo": "rafayhabib001@gmail.com",
+        "subject": "email info",
+        "emailType": "text",
+        "message": "all mails send successfully",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        -96
+      ],
+      "id": "b14a395c-889f-401a-a457-f561509eb761",
+      "name": "Send a message1",
+      "webhookId": "a24a6edb-abe8-40ba-b5c7-fe74415999f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ny74X13VS3JiQbPC",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dcd25a30-9494-406d-a9d0-2037fab4ac1c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "016fc0340d5bca8a0c6c73b85fee9f8049911e2827bdfaaa12c8ad88c03f5cd5"
+  },
+  "id": "saUrpY62mAwvKJUs",
+  "tags": []
+}
